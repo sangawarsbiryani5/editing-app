@@ -31,6 +31,11 @@ type State = {
 };
 
 export const player = { current: null as Player | null };
+export function ensurePlayer() {
+  return (player.current ??= Object.assign(new Player(), {
+    onTime: (time: number) => set({ time }), onState: (playing: boolean) => set({ playing }), onError: (m: string) => toast(m, "error"),
+  }));
+}
 const HISTORY = 200;
 
 export const useEditor = create<State>(() => ({

@@ -8,7 +8,7 @@ import { activeClips } from "@/engine/render";
 import type { Clip, Doc } from "@/engine/schema";
 import { fontString } from "@/engine/text";
 import { applyCrop, cropCanvas, drawLayer, fitText, hits, norm, rotate, scaleText, toBox, uncropped } from "./geometry";
-import { edit, editClip, player, select, setProp, settle, useEditor, useLive } from "./store";
+import { edit, editClip, ensurePlayer, player, select, setProp, settle, useEditor, useLive } from "./store";
 import { IconButton, cx } from "@/components/ui";
 
 const PAD = 28;
@@ -22,12 +22,12 @@ export function Stage() {
   useEffect(() => {
     const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
     ro.observe(box.current!);
-    player.current?.attach(canvas.current);
+    ensurePlayer().attach(canvas.current);
     return () => (ro.disconnect(), player.current?.attach(null));
   }, []);
   useEffect(() => {
     const dpr = Math.min(2, devicePixelRatio || 1), cap = isPhoto(useEditor.getState().doc) ? 2400 : 1280;
-    if (size.w) player.current?.setScale(Math.min(1, f * dpr, cap / Math.max(W, H)));
+    if (size.w) ensurePlayer().setScale(Math.min(1, f * dpr, cap / Math.max(W, H)));
   }, [f, W, H, size.w]);
   useEffect(() => {
     const el = box.current!, wheel = (e: WheelEvent) => {
