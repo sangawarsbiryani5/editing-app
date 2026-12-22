@@ -23,12 +23,12 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1).replace(/-/g, " ");
 
 export function Inspector() {
   const c = useSelected(), photo = useEditor((s) => isPhoto(s.doc)), crop = useEditor((s) => s.crop), locked = useEditor((s) => !!c && !!findClip(s.doc, c.id)?.tr.locked);
-  const [tab, setTab] = useState<Tab>("basic");
+  const [chosen, setChosen] = useState<Partial<Record<Clip["type"], Tab>>>({}); // remembered for each kind of clip
   if (crop) return <CropPanel />;
   if (!c) return <div><PanelTitle title="Canvas" /><CanvasSettings /></div>;
   const pic = c.type === "video" || c.type === "image";
   const tabs: Tab[] = c.type === "audio" ? ["audio", "speed"] : [...(c.type === "text" ? ["text" as const] : []), "basic", ...(pic ? ["color" as const] : []), "effects", ...(c.type === "video" ? ["audio" as const, "speed" as const] : []), ...(photo ? [] : ["animate" as const])];
-  const at = tabs.includes(tab) ? tab : tabs[0];
+  const at = chosen[c.type] ?? tabs[0], setTab = (t: Tab) => setChosen({ ...chosen, [c.type]: t });
   return (
     <div>
       <PanelTitle title={c.name} onClose={() => select(null)} />

@@ -30,5 +30,5 @@ export function TemplateArt({ t, width = 320 }: { t: Template; width?: number })
     see.observe(ref.current!);
     return () => { off = true; see.disconnect(); cancelAnimationFrame(raf); };
   }, [t, k, play]);
-  return <canvas ref={ref} width={Math.round(t.w * k)} height={Math.round(t.h * k)} onPointerEnter={() => setPlay(true)} onPointerLeave={() => setPlay(false)} className="block w-full" style={{ aspectRatio: `${t.w} / ${t.h}` }} />;
+  return <canvas ref={ref} width={Math.round(t.w * k)} height={Math.round(t.h * k)} onPointerEnter={() => setPlay(true)} onPointerLeave={() => setPlay(false)} className="block w-full bg-raised" style={{ aspectRatio: `${t.w} / ${t.h}` }} />;
 }

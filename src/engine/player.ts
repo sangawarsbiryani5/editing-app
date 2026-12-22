@@ -258,11 +258,11 @@ export class Player implements Sources {
     if (this.playing) this.raf ||= requestAnimationFrame(this.tick);
   };
 
-  private draw(canvas: HTMLCanvasElement, scale: number) {
+  private draw(canvas: HTMLCanvasElement, scale: number, at?: number) {
     const w = Math.max(1, Math.round(this.doc.width * scale)), h = Math.max(1, Math.round(this.doc.height * scale));
     if (canvas.width !== w || canvas.height !== h) (canvas.width = w), (canvas.height = h);
     // At the very end of the timeline the last frame stays on screen.
-    const end = docDuration(this.doc), t = end > 0 && this.time >= end ? Math.max(0, end - 0.5 / this.doc.fps) : this.time;
+    const end = docDuration(this.doc), t = at !== undefined ? at : end > 0 && this.time >= end ? Math.max(0, end - 0.5 / this.doc.fps) : this.time;
     this.comp.render(canvas.getContext("2d")!, this.doc, t, this, scale, this.skip);
     if (this.comp.fxError) this.onError?.(this.comp.fxError), (this.comp.fxError = null);
   }
@@ -271,7 +271,9 @@ export class Player implements Sources {
   async snapshot(max = 640): Promise<Blob | null> {
     if (!this.doc) return null;
     const c = document.createElement("canvas");
-    this.draw(c, Math.min(1, max / Math.max(this.doc.width, this.doc.height)));
+    // Titles are rarely on screen at zero, so an untouched playhead uses a later moment when no video has to be seeked for it.
+    const later = docDuration(this.doc) * 0.5, moving = this.doc.tracks.some((t) => t.clips.some((v) => v.type === "video"));
+    this.draw(c, Math.min(1, max / Math.max(this.doc.width, this.doc.height)), this.time < 0.05 && !moving && this.doc.kind === "video" ? later : undefined);
     return new Promise((r) => c.toBlob(r, "image/jpeg", 0.82));
   }
 

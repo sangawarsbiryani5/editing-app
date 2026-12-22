@@ -1,9 +1,10 @@
 "use client";
-import { Maximize, Minus, Plus } from "lucide-react";
+import { ImagePlus, Maximize, Minus, Plus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as PE } from "react";
 import { useLibrary } from "@/lib/library";
+import { SLOT } from "@/lib/templates";
 import { findHealSource, ctx2d, makeCanvas } from "@/engine/draw";
-import { addClip, findClip, isPhoto, assetClip } from "@/engine/ops";
+import { addClip, findClip, isPhoto, assetClip, replaceMedia } from "@/engine/ops";
 import { activeClips } from "@/engine/render";
 import type { Clip, Doc } from "@/engine/schema";
 import { fontString } from "@/engine/text";
@@ -272,6 +273,7 @@ function Overlay({ f, canvas }: { f: number; canvas: React.RefObject<HTMLCanvasE
         {guides.x !== undefined && <div className="absolute inset-y-0 w-px bg-accent" style={{ left: guides.x * f }} />}
         {guides.y !== undefined && <div className="absolute inset-x-0 h-px bg-accent" style={{ top: guides.y * f }} />}
         {!playing && !painting && !crop && shown.map(({ c, tr }) => <Frame key={c.id} clip={c} f={f} solo={shown.length === 1 && !tr.locked && editing !== c.id} begin={begin} />)}
+        {!playing && tool === "select" && !crop && <Slots f={f} />}
         {crop && <CropFrame f={f} begin={begin} point={point} />}
         {editing && <TextEditor id={editing} f={f} />}
         {painting && cursor && <div className="absolute rounded-full border border-white mix-blend-difference" style={{ width: brush.size * f, height: brush.size * f, left: (cursor[0] - brush.size / 2) * f, top: (cursor[1] - brush.size / 2) * f }} />}
@@ -302,6 +304,24 @@ function Frame({ clip, f, solo, begin }: { clip: Clip; f: number; solo: boolean;
       )}
     </div>
   );
+}
+
+/** Buttons over template placeholders. They are part of the editor, so they never show up in an export. */
+function Slots({ f }: { f: number }) {
+  const doc = useEditor((s) => s.doc), time = useEditor((s) => s.time), file = useRef<HTMLInputElement>(null), [id, setId] = useState(""), [busy, setBusy] = useState("");
+  const list = doc.tracks.flatMap((t) => (t.hidden || t.locked ? [] : t.clips.filter((c) => c.name === SLOT && c.shape && time >= c.start && time < c.start + c.duration)));
+  if (!list.length && !busy) return null;
+  return <>
+    <input ref={file} type="file" hidden accept={isPhoto(doc) ? "image/*" : "image/*,video/*"} onChange={async (e) => {
+      const files = [...e.target.files!], to = id;
+      e.target.value = "";
+      setBusy(to);
+      const [a] = await useLibrary.getState().add(files);
+      if (a?.status === "ready") editClip(to, (c) => replaceMedia(c, a));
+      setBusy("");
+    }} />
+    {list.map((c) => <button key={c.id} type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => { select(c.id); setId(c.id); file.current!.click(); }} className="pointer-events-auto absolute flex h-8 -translate-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-black/70 px-3 text-[12.5px] font-medium text-white hover:bg-black" style={{ left: c.x * f, top: c.y * f }}><ImagePlus className="size-4" />{busy === c.id ? "Uploading" : "Add your photo"}</button>)}
+  </>;
 }
 
 function CropFrame({ f, begin, point }: { f: number; begin: (e: PE, d: Drag) => void; point: (e: PE) => [number, number] }) {

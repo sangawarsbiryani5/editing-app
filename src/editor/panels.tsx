@@ -20,6 +20,7 @@ import type { AssetInfo } from "@/lib/types";
 import { ACCEPT, save } from "@/lib/upload";
 import { CanvasSettings } from "./canvas-settings";
 import { Swatches } from "./controls";
+import { fitTimeline } from "./timeline";
 import { edit, editClip, editSel, player, seek, select, settle, useEditor, useSelected, type Panel, type Tool } from "./store";
 
 const add = (c: (d: Doc, t: number) => Clip) => { let id = ""; edit((d) => { const x = c(d, useEditor.getState().time); id = x.id; addClip(d, x); }); select(id); };
@@ -88,7 +89,7 @@ function Media() {
   return <>
     <Head title="Media" />
     <Body>
-      <UploadButton accept={photo ? "image/*" : ACCEPT} onDone={(l) => { const { doc } = useEditor.getState(); if (docDuration(doc) === 0) l.filter((a) => a.status === "ready").forEach(addAsset); }} />
+      <UploadButton accept={photo ? "image/*" : ACCEPT} onDone={(l) => { const { doc } = useEditor.getState(); if (docDuration(doc) === 0) l.filter((a) => a.status === "ready").forEach(addAsset), !isPhoto(useEditor.getState().doc) && setTimeout(fitTimeline); }} />
       <UploadList />
       {assets.size > 6 && <div className="relative"><Search className="absolute left-3 top-2.5 size-4 text-muted" /><Input aria-label="Search files" placeholder="Search files" className="!h-9 pl-9" value={q} onChange={(e) => setQ(e.target.value)} /></div>}
       {!photo && <Segmented label="Kind" value={kind} onChange={setKind} options={[{ value: "all", label: "All" }, { value: "video", label: "Video" }, { value: "image", label: "Pictures" }]} />}
@@ -148,7 +149,7 @@ function AudioRow({ a }: { a: AssetInfo }) {
     <div draggable={a.status === "ready"} onDragStart={(e) => e.dataTransfer.setData("application/x-asset", a.id)} className="flex items-center gap-1 rounded-lg bg-raised py-1 pl-1 pr-1">
       <IconButton label={on ? "Stop" : `Listen to ${a.name}`} disabled={a.status !== "ready"} onClick={listen}>{on ? <Square /> : <Music />}</IconButton>
       <span className="min-w-0 flex-1"><span className="block truncate text-[13px]">{a.name}</span><span className="block font-mono text-[11px] text-muted">{a.status === "ready" ? length(a.duration ?? 0) : a.status === "failed" ? "could not read" : "preparing"}</span></span>
-      <IconButton label={`Add ${a.name} to the timeline`} onClick={() => addAsset(a)}><Plus /></IconButton>
+      <IconButton label={`Add ${a.name} to the timeline`} disabled={a.status !== "ready"} onClick={() => addAsset(a)}><Plus /></IconButton>
     </div>
   );
 }

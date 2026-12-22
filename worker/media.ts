@@ -30,11 +30,15 @@ const EVEN = "scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1";
 
 export type Probe = { duration: number; width: number | null; height: number | null; fps: number | null; hasVideo: boolean; hasAudio: boolean; webSafe: boolean };
 
+/** The file itself is the problem, so trying again cannot help. */
+export class Unreadable extends Error {}
+const unreadable = (e: Error) => { throw new Unreadable(e.message); };
+
 export async function probe(file: string): Promise<Probe> {
-  const j = JSON.parse(await run("ffprobe", ["-v", "error", ...SAFE_INPUT, "-show_format", "-show_streams", "-of", "json", file]));
+  const j = JSON.parse(await run("ffprobe", ["-v", "error", ...SAFE_INPUT, "-show_format", "-show_streams", "-of", "json", file]).catch(unreadable));
   const v = j.streams.find((s: any) => s.codec_type === "video" && !s.disposition?.attached_pic);
   const a = j.streams.find((s: any) => s.codec_type === "audio");
-  if (!v && !a) throw new Error("no video or audio found");
+  if (!v && !a) throw new Unreadable("no video or audio found");
   const rot = Math.abs(v?.side_data_list?.find((d: any) => d.rotation !== undefined)?.rotation ?? 0) % 180 === 90;
   const [n, d] = (v?.avg_frame_rate ?? "0/1").split("/").map(Number);
   const videoOk = !v || (["h264", "vp8", "vp9", "av1"].includes(v.codec_name) && ["yuv420p", "yuvj420p", "yuva420p"].includes(v.pix_fmt));
@@ -71,7 +75,7 @@ export async function ingest(kind: string, src: string, dir: string) {
   if (kind === "image") {
     const svg = src.endsWith(".svg");
     const img = () => sharp(src, { limitInputPixels: 150e6, density: svg ? 192 : undefined }).autoOrient();
-    const m = await sharp(src, { limitInputPixels: 150e6, density: svg ? 192 : undefined }).metadata();
+    const m = await sharp(src, { limitInputPixels: 150e6, density: svg ? 192 : undefined }).metadata().catch(unreadable);
     const { width, height } = m.autoOrient;
     if (svg) await img().resize(2048, 2048, { fit: "inside" }).png().toFile(at((variants.master = "master.png")));
     await img().resize(2048, 2048, { fit: "inside", withoutEnlargement: true }).webp({ quality: 88 }).toFile(at((variants.preview = "preview.webp")));
@@ -79,14 +83,14 @@ export async function ingest(kind: string, src: string, dir: string) {
     return { variants, info: { duration: null, width, height, fps: null, hasAudio: false } };
   }
   const p = await probe(src);
-  if (kind === "video" && !p.hasVideo) throw new Error("this file has no picture, only sound");
-  if (kind === "audio" && !p.hasAudio) throw new Error("this file has no sound");
+  if (kind === "video" && !p.hasVideo) throw new Unreadable("this file has no picture, only sound");
+  if (kind === "audio" && !p.hasAudio) throw new Unreadable("this file has no sound");
   if (!(p.duration > 0)) {
     // Browser recordings carry no duration, so rewrite the container once to learn it.
     const fixed = at("fixed.mkv");
     await ffmpeg([...input(src), "-c", "copy", fixed]);
     p.duration = (await probe(fixed)).duration;
-    if (!(p.duration > 0)) throw new Error("could not read the length of this file");
+    if (!(p.duration > 0)) throw new Unreadable("could not read the length of this file");
   }
   if (p.hasAudio) {
     await writeFile(at((variants.peaks = "peaks.json")), JSON.stringify(await peaks(src)));

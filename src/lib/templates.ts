@@ -53,7 +53,7 @@ export const TEMPLATES: Template[] = [
     b.shape("rect", 0.5, 0.79, 1, 0.42, grad("#2a0d08", "#4a1409", 180), { duration: 6 });
     b.shape("burst", 0.8, 0.565, 0.3, 0.169, solid("#ffc531"), { ...enter("pop", 1.4, 6), rotation: 8 });
     b.text("₹199\nonly", 0.8, 0.565, 0.3, 0.075, { font: "Baloo 2", color: "#4a1409", lineHeight: 0.95 }, { ...enter("pop", 1.5, 6), rotation: 8 });
-    b.text("TODAY'S SPECIAL", 0.37, 0.655, 0.6, 0.042, { weight: 600, color: "#ffc531", spacing: 160, align: "left" }, enter("fade", 0.3, 6));
+    b.text("TODAY'S SPECIAL", 0.37, 0.622, 0.6, 0.042, { weight: 600, color: "#ffc531", spacing: 160, align: "left" }, enter("fade", 0.3, 6));
     b.text("Dum Biryani", 0.5, 0.735, 0.86, 0.155, { font: "Rozha One", weight: 400, color: "#fff3dc", align: "left", lineHeight: 0.98 }, enter("rise", 0.5, 6));
     b.text("Slow-cooked in a sealed handi", 0.5, 0.845, 0.86, 0.05, { font: "Mukta", weight: 400, color: "#f0cfae", align: "left" }, enter("rise", 0.9, 6));
     b.text("Order now  98765 43210", 0.5, 0.92, 0.86, 0.05, { font: "Mukta", weight: 700, color: "#2a0d08", bg: "#ffc531", bgPad: 26, bgRadius: 60 }, enter("rise", 2, 6));
@@ -64,8 +64,8 @@ export const TEMPLATES: Template[] = [
     b.photo(0.68, 0.5, 0.64, 1, "#7d9b4e", "#2f4a26");
     b.shape("ellipse", 0.37, 0.5, 0.62, 0.62, solid("#f3e9d8"));
     b.text("New on\nthe menu", 0.32, 0.45, 0.5, 0.115, { font: "DM Serif Display", weight: 400, color: "#24351d", align: "left", lineHeight: 0.98 });
-    b.text("Fresh, seasonal and made to order. Ask for it this week.", 0.285, 0.63, 0.43, 0.034, { font: "Lora", weight: 400, color: "#4e5b43", align: "left", lineHeight: 1.4 });
-    b.icon("leaf", 0.115, 0.3, 0.09, "#7d9b4e");
+    b.text("Fresh, seasonal and made to order. Ask for it this week.", 0.285, 0.672, 0.43, 0.034, { font: "Lora", weight: 400, color: "#4e5b43", align: "left", lineHeight: 1.4 });
+    b.icon("leaf", 0.115, 0.27, 0.09, "#7d9b4e");
     b.text("@yourrestaurant", 0.24, 0.93, 0.36, 0.03, { weight: 600, color: "#24351d", align: "left" });
     return b.d;
   } },
@@ -83,10 +83,10 @@ export const TEMPLATES: Template[] = [
   } },
   { id: "story-sale", name: "Weekend sale", categories: ["Instagram Stories", "Business Advertisements"], tags: "sale discount shop offer", kind: "photo", w: 1080, h: 1920, at: 0, build() {
     const b = board("photo", 1080, 1920, solid("#ff4a1c"));
-    b.text("SALE", 0.5, 0.17, 1.1, 0.46, { font: "Anton", weight: 400, color: "#ffd9cc", spacing: -10 });
-    b.photo(0.5, 0.48, 0.76, 0.48, "#ffd9cc", "#ff9a78", {}, { radius: 40 });
+    b.text("SALE", 0.5, 0.14, 1.1, 0.4, { font: "Anton", weight: 400, color: "#ffd9cc", spacing: -10 });
+    b.photo(0.5, 0.505, 0.76, 0.45, "#ffd9cc", "#ff9a78", {}, { radius: 40 });
     b.text("Up to 50% off", 0.5, 0.79, 0.9, 0.125, { font: "Anton", weight: 400, upper: true });
-    b.text("Saturday and Sunday, in store and online", 0.5, 0.86, 0.8, 0.042, { weight: 400, color: "#ffe9e2" });
+    b.text("Saturday and Sunday, in store and online", 0.5, 0.86, 0.9, 0.038, { weight: 400, color: "#ffe9e2" });
     b.icon("arrow-down", 0.5, 0.94, 0.08, "#ffffff", {}, 2.5);
     return b.d;
   } },
@@ -119,9 +119,9 @@ export const TEMPLATES: Template[] = [
   { id: "birthday", name: "Birthday invite", categories: ["Birthday Invitations"], tags: "birthday party invitation celebration", kind: "photo", w: 1080, h: 1350, at: 0, build() {
     const b = board("photo", 1080, 1350, solid("#ffd84d"));
     [[0.1, 0.09, "#ff5fa2"], [0.9, 0.14, "#1fa3b5"], [0.06, 0.62, "#3b6cff"], [0.94, 0.7, "#ff5fa2"], [0.82, 0.95, "#ff4b3e"], [0.16, 0.95, "#1fa3b5"]].forEach(([x, y, c], i) => b.shape((["ellipse", "star", "triangle", "diamond", "ring", "heart"] as const)[i], x as number, y as number, 0.15, 0.12, solid(c as string), { rotation: i * 23 }));
-    b.icon("cake", 0.5, 0.15, 0.17, "#d6246e");
-    b.text("You're invited to", 0.5, 0.27, 0.8, 0.06, { font: "Caveat", weight: 700, color: "#7a1546" });
-    b.text("Aarav's\n5th birthday", 0.5, 0.42, 0.9, 0.15, { font: "Pacifico", weight: 400, color: "#d6246e", lineHeight: 1.3 });
+    b.icon("cake", 0.5, 0.13, 0.17, "#d6246e");
+    b.text("You're invited to", 0.5, 0.24, 0.8, 0.06, { font: "Caveat", weight: 700, color: "#7a1546" });
+    b.text("Aarav's\n5th birthday", 0.5, 0.42, 0.9, 0.125, { font: "Pacifico", weight: 400, color: "#d6246e", lineHeight: 1.3 });
     b.shape("rect", 0.5, 0.7, 0.72, 0.24, solid("#ffffff"), {}, { radius: 36 });
     b.text("Saturday 14 March, 5 pm\nSunshine Hall, Pune", 0.5, 0.68, 0.66, 0.05, { font: "Baloo 2", weight: 800, color: "#3a2a10", lineHeight: 1.35 });
     b.text("RSVP 98765 43210", 0.5, 0.77, 0.6, 0.036, { font: "Baloo 2", weight: 500, color: "#7a6a4a" });
@@ -132,8 +132,8 @@ export const TEMPLATES: Template[] = [
     b.shape("rect", 0.5, 0.5, 0.9, 0.944, { type: "none" }, { ...enter("fade", 0, 8, 1.2) }, { stroke: "#d9ab5b", strokeWidth: 3 });
     b.shape("rect", 0.5, 0.5, 0.87, 0.927, { type: "none" }, { ...enter("fade", 0.2, 8, 1.2) }, { stroke: "#d9ab5b", strokeWidth: 1.5 });
     b.photo(0.5, 0.32, 0.6, 0.3375, "#b9576f", "#5e1d38", { ...enter("fade", 0.4, 8, 1) }, { kind: "ellipse", stroke: "#d9ab5b", strokeWidth: 8 });
-    b.text("Together with their families", 0.5, 0.555, 0.8, 0.036, { font: "Lora", weight: 400, color: "#e9c98f" }, enter("fade", 1, 8, 0.8));
-    b.text("Priya\n&\nRohan", 0.5, 0.685, 0.8, 0.145, { font: "Playfair Display", weight: 400, italic: true, color: "#fff1d6", lineHeight: 1 }, enter("blur", 1.5, 8, 1));
+    b.text("Together with their families", 0.5, 0.532, 0.8, 0.036, { font: "Lora", weight: 400, color: "#e9c98f" }, enter("fade", 1, 8, 0.8));
+    b.text("Priya\n&\nRohan", 0.5, 0.69, 0.8, 0.135, { font: "Playfair Display", weight: 400, italic: true, color: "#fff1d6", lineHeight: 1 }, enter("blur", 1.5, 8, 1));
     b.text("12 December 2026", 0.5, 0.845, 0.8, 0.055, { font: "Playfair Display", weight: 700, color: "#e9c98f", spacing: 40 }, enter("rise", 2.6, 8, 0.8));
     b.text("The Lake Palace, Udaipur", 0.5, 0.89, 0.8, 0.036, { font: "Lora", weight: 400, color: "#f3dfc6" }, enter("rise", 3, 8, 0.8));
     return b.d;
@@ -176,8 +176,8 @@ export const TEMPLATES: Template[] = [
     b.shape("ellipse", 0.5, 0.4, 0.84, 0.672, solid("#e2371f"));
     b.photo(0.5, 0.41, 0.52, 0.6, "#2a2a2a", "#0b0b0b", { blend: "multiply", adjust: { grain: 40 } });
     b.text("LIVE", 0.5, 0.4, 1.05, 0.5, { font: "Anton", weight: 400, color: "#efe7da", spacing: 10 }, { blend: "difference" });
-    b.text("Open-air\nmusic night", 0.31, 0.845, 0.5, 0.085, { font: "Archivo Black", weight: 400, color: "#151515", align: "left", lineHeight: 1 });
-    b.text("Fri 20 Feb\n7 pm onwards\nRiverside grounds", 0.77, 0.845, 0.34, 0.036, { font: "Space Mono", weight: 700, color: "#151515", align: "left", lineHeight: 1.4 });
+    b.text("Open-air\nmusic night", 0.32, 0.835, 0.52, 0.066, { font: "Archivo Black", weight: 400, color: "#151515", align: "left", lineHeight: 1 });
+    b.text("Fri 20 Feb\n7 pm onwards\nRiverside grounds", 0.79, 0.835, 0.38, 0.032, { font: "Space Mono", weight: 700, color: "#151515", align: "left", lineHeight: 1.4 });
     b.text("Free entry", 0.5, 0.955, 0.88, 0.032, { font: "Space Mono", weight: 400, color: "#e2371f", align: "left" });
     return b.d;
   } },

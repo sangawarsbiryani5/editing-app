@@ -5,7 +5,7 @@ import type { AssetRow } from "../src/server/assets";
 import { one, pool, q } from "../src/server/db";
 import { loadEnv } from "../src/server/env-file";
 import { storage } from "../src/server/storage";
-import { derive, ingest, sizeOf } from "./media";
+import { derive, ingest, sizeOf, Unreadable } from "./media";
 
 loadEnv();
 
@@ -23,6 +23,8 @@ const claim = () =>
        returning *`);
 
 async function work(job: any) {
+  // Only reached when earlier runs died without reporting, for example by running out of memory.
+  if (job.attempts > job.max_attempts) throw new Error("the worker stopped several times on this file");
   const asset = await one<AssetRow>("select * from assets where id=$1", [job.asset_id]);
   if (!asset) return;
   const dir = await mkdtemp(path.join(tmpdir(), "studio-"));
@@ -73,7 +75,7 @@ async function loop() {
       await q("update jobs set status='done', finished_at=now() where id=$1", [job.id]);
       console.log(job.kind, job.payload.op ?? "", job.asset_id, `${((Date.now() - t) / 1000).toFixed(1)}s`);
     } catch (e: any) {
-      const last = job.attempts >= job.max_attempts, msg = String(e.message ?? e).slice(0, 500);
+      const last = e instanceof Unreadable || job.attempts >= job.max_attempts, msg = String(e.message ?? e).slice(0, 500);
       console.error("job", job.id, `attempt ${job.attempts}`, msg);
       await q("update jobs set status=$2, error=$3, run_after=now() + make_interval(secs => $4), finished_at=case when $2='failed' then now() end where id=$1", [
         job.id, last ? "failed" : "queued", msg, 5 * 4 ** job.attempts,

@@ -43,7 +43,7 @@ const freeze = () => {
   if (id) select(id);
   else toast("Select a video clip to freeze a frame");
 };
-export const fitTimeline = () => { const w = document.getElementById("timeline-scroll")?.clientWidth ?? 800; useEditor.setState({ pps: Math.min(400, Math.max(2, (w - HEAD - 60) / Math.max(1, docDuration(useEditor.getState().doc)))) }); };
+export const fitTimeline = () => { const w = document.getElementById("timeline-scroll")?.clientWidth ?? 800; useEditor.setState({ pps: Math.min(400, Math.max(2, (w - HEAD - 60) / Math.max(8, docDuration(useEditor.getState().doc) * 1.05))) }); };
 
 export function Timeline() {
   const doc = useEditor((s) => s.doc), pps = useEditor((s) => s.pps), sel = useEditor((s) => s.sel), snap = useEditor((s) => s.snap), magnetic = useEditor((s) => s.magnetic);
@@ -64,6 +64,10 @@ export function Timeline() {
     el.addEventListener("wheel", wheel, { passive: false });
     return () => (ro.disconnect(), el.removeEventListener("scroll", upd), el.removeEventListener("wheel", wheel));
   }, []);
+
+  // The first clips on an empty timeline set the zoom.
+  const empty = !dur;
+  useEffect(() => { if (!empty) fitTimeline(); }, [empty]);
 
   // Keeps the playhead in view while playing.
   useEffect(() => useEditor.subscribe((s, p) => {
@@ -233,7 +237,7 @@ function Transport() {
   const playing = useEditor((s) => s.playing), fps = useEditor((s) => s.doc.fps), dur = useEditor((s) => docDuration(s.doc));
   const step = (n: number) => { player.current?.pause(); seek(snapToFrame(useEditor.getState().time, fps) + n / fps); };
   return (
-    <div className="mx-auto flex items-center gap-0.5 px-3">
+    <div className="mx-auto flex items-center gap-0.5 px-3 max-[899px]:-order-1 max-[899px]:pl-0">
       <IconButton label="Go to start (Home)" onClick={() => seek(0)}><ChevronFirst /></IconButton>
       <IconButton label="Back one frame (Left arrow)" onClick={() => step(-1)}><StepBack /></IconButton>
       <button type="button" aria-label={playing ? "Pause" : "Play"} title="Play or pause (Space)" onClick={() => (playing ? player.current?.pause() : player.current?.play())} className="mx-1 grid size-9 shrink-0 place-items-center rounded-full bg-accent text-accent-ink hover:brightness-105">
