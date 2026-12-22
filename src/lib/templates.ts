@@ -142,7 +142,7 @@ export const TEMPLATES: Template[] = [
     const b = board("video", 1080, 1920, solid("#0e2a35"));
     const looks = [["#f3b562", "#d1495b"], ["#74c7b8", "#1b4b5a"], ["#ffd9a0", "#3b7ea1"]];
     looks.forEach(([a, c], i) => b.photo(0.5, 0.5, 1, 1, a, c, { start: i * 2.5, duration: 2.5, keys: { scale: [{ t: 0, v: i % 2 ? 1.14 : 1, ease: "linear" }, { t: 2.5, v: i % 2 ? 1 : 1.14, ease: "linear" }] }, ...(i ? { transIn: { type: i === 1 ? "zoom" : "push", duration: 0.5 } } : {}) } as Opts));
-    b.text("48 hours in", 0.5, 0.42, 0.9, 0.075, { font: "Caveat", weight: 700 }, { start: 0.2, duration: 2.2, anim: { in: "fade", out: "fade", duration: 0.4 } });
+    b.text("48 hours in", 0.5, 0.375, 0.9, 0.075, { font: "Caveat", weight: 700 }, { start: 0.2, duration: 2.2, anim: { in: "fade", out: "fade", duration: 0.4 } });
     b.text("GOA", 0.5, 0.52, 1, 0.42, { font: "Anton", weight: 400, spacing: 20 }, { start: 0.4, duration: 2, anim: { in: "rise", out: "fade", duration: 0.5 } });
     [["Day 1", "Old town and prawn thali"], ["Day 2", "Sunrise at the lighthouse"]].forEach(([h, t], i) => {
       b.text(h, 0.5, 0.79, 0.84, 0.05, { font: "Space Mono", weight: 700, align: "left" }, { start: 2.9 + i * 2.5, duration: 2, anim: { in: "typewriter", out: "none", duration: 0.4 } });
@@ -185,7 +185,7 @@ export const TEMPLATES: Template[] = [
     const b = board("photo", 1200, 630, solid("#12324f"));
     b.shape("ellipse", 0.88, 0.2, 0.6, 1.14, solid("#1b4a73"));
     b.photo(0.79, 0.55, 0.32, 0.72, "#8fc4e8", "#2d6d9e", {}, { radius: 24 });
-    b.text("We're hiring", 0.31, 0.31, 0.54, 0.17, { align: "left", spacing: -20 });
+    b.text("We're hiring", 0.31, 0.33, 0.54, 0.15, { align: "left", spacing: -20 });
     b.text("Kitchen staff, delivery riders and a store manager", 0.29, 0.53, 0.5, 0.062, { weight: 400, color: "#cfe3f3", align: "left", lineHeight: 1.35 });
     b.text("Apply at yourwebsite.com", 0.27, 0.8, 0.46, 0.052, { weight: 600, color: "#12324f", bg: "#ffd166", bgPad: 22, bgRadius: 40, align: "left" });
     return b.d;
