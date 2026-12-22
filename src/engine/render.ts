@@ -209,7 +209,9 @@ export class Compositor {
     const ctx = this.fresh("tile", tw, th);
     if (pic) {
       ctx.drawImage(pic.image, cr.l * pic.width, cr.t * pic.height, Math.max(1, (1 - cr.l - cr.r) * pic.width), Math.max(1, (1 - cr.t - cr.b) * pic.height), 0, 0, w, h);
-      if (c.spots?.length) applySpots(ctx, c.spots, w, h);
+      // Touch-ups are stored against the whole picture, so they stay put when the crop changes.
+      const kx = 1 - cr.l - cr.r, ky = 1 - cr.t - cr.b, fx = (v: number) => (v - cr.l) / kx, fy = (v: number) => (v - cr.t) / ky;
+      if (c.spots?.length) applySpots(ctx, c.spots.map((p) => ({ ...p, x: fx(p.x), y: fy(p.y), r: p.r / kx, ...(p.sx === undefined ? {} : { sx: fx(p.sx), sy: fy(p.sy!) }) })), w, h);
     } else if (c.type === "shape") drawShape(ctx, c, w, h, s);
     else if (c.type === "sticker") drawSticker(ctx, c, w, h);
     if (c.strokes) drawStrokes(ctx, c.strokes, w, h, s);

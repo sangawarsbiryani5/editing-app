@@ -45,7 +45,11 @@ export function resolve(c: Clip, local: number): Clip {
     if (!keys.length) continue;
     const v = keyValue(keys, local);
     if (prop.startsWith("adjust.")) adjust = { ...adjust, [prop.slice(7)]: v };
-    else if (prop === "scale") out = { ...out, w: Math.max(1, c.w * v), h: Math.max(1, c.h * v) };
+    else if (prop === "scale") {
+      const k = Math.max(0.001, v), x = c.text;
+      out = { ...out, w: Math.max(1, c.w * k), h: Math.max(1, c.h * k) };
+      if (x) out.text = { ...x, size: x.size * k, stroke: (x.stroke ?? 0) * k, bgPad: (x.bgPad ?? 0) * k, bgRadius: (x.bgRadius ?? 0) * k };
+    }
     else out = { ...out, [prop]: prop === "opacity" ? Math.min(1, Math.max(0, v)) : v };
   }
   return adjust === c.adjust ? out : { ...out, adjust };

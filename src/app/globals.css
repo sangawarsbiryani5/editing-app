@@ -1,0 +1,38 @@
+@import "tailwindcss";
+@import "@fontsource-variable/hanken-grotesk";
+@import "@fontsource-variable/jetbrains-mono";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --bg: #f3f3f0; --panel: #ffffff; --raised: #ebebe7; --hover: #e1e1dc; --line: #d9d9d3; --text: #19191b; --muted: #62626a;
+  --accent: #ffb224; --accent-ink: #221500; --accent-text: #8a5200; --danger: #c42b2b; --ok: #1f7a45;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #111113; --panel: #19191c; --raised: #232327; --hover: #2d2d33; --line: #2c2c31; --text: #ededf0; --muted: #9b9ba5;
+  --accent-text: #ffc04d; --danger: #ff7369; --ok: #5ccf8b;
+  color-scheme: dark;
+}
+@theme inline {
+  --color-bg: var(--bg); --color-panel: var(--panel); --color-raised: var(--raised); --color-hover: var(--hover); --color-line: var(--line);
+  --color-ink: var(--text); --color-muted: var(--muted); --color-accent: var(--accent); --color-accent-ink: var(--accent-ink); --color-accent-text: var(--accent-text);
+  --color-danger: var(--danger); --color-ok: var(--ok);
+  --font-sans: "Hanken Grotesk Variable", "Mukta", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 1.45; }
+  button:not(:disabled), select, [role="button"], label[for], summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  h1, h2, h3 { text-wrap: balance; }
+  * { scrollbar-width: thin; scrollbar-color: var(--hover) transparent; }
+}
+.slider { appearance: none; background: transparent; height: 18px; width: 100%; touch-action: pan-y; }
+.slider::-webkit-slider-runnable-track { height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--hover) var(--a, 0%), var(--accent) var(--a, 0%) var(--b, 0%), var(--hover) var(--b, 0%)); }
+.slider::-moz-range-track { height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--hover) var(--a, 0%), var(--accent) var(--a, 0%) var(--b, 0%), var(--hover) var(--b, 0%)); }
+.slider::-webkit-slider-thumb { appearance: none; width: 13px; height: 13px; margin-top: -5px; border-radius: 50%; background: var(--text); border: 0; }
+.slider::-moz-range-thumb { width: 13px; height: 13px; border-radius: 50%; background: var(--text); border: 0; }
+.checker { background: repeating-conic-gradient(#8d8d92 0 25%, #a9a9ae 0 50%) 0 0 / 18px 18px; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: 0s !important; animation-duration: 0s !important; } }
