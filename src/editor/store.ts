@@ -21,6 +21,8 @@ type State = {
   sel: string[]; time: number; playing: boolean;
   past: Doc[]; future: Doc[];
   save: SaveState;
+  /** Unsaved work found on this device that is based on an older server copy. */
+  recover: Doc | null;
   tool: Tool; brush: { size: number; color: string; soft: number };
   panel: Panel | null; inspector: boolean;
   snap: boolean; magnetic: boolean; pps: number;
@@ -39,27 +41,37 @@ export function ensurePlayer() {
 const HISTORY = 200;
 
 export const useEditor = create<State>(() => ({
-  id: "", name: "", revision: 0, doc: null as unknown as Doc, ready: false, sel: [], time: 0, playing: false, past: [], future: [], save: "saved",
+  id: "", name: "", revision: 0, doc: null as unknown as Doc, ready: false, sel: [], time: 0, playing: false, past: [], future: [], save: "saved", recover: null,
   tool: "select", brush: { size: 24, color: "#ffb224", soft: 0 }, panel: "media", inspector: true, snap: true, magnetic: false, pps: 60, editingText: null, crop: null, exporting: false, onPick: null,
 }));
 const get = useEditor.getState, set = useEditor.setState;
 
 /* ---- Loading and saving ---- */
 
+/** Text that is equal for equal documents. The database does not keep key order. */
+const canonical = (d: Doc) => JSON.stringify(d, (_k, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v));
+
+export function answerRecovery(yes: boolean) {
+  const { recover, id } = get();
+  set({ recover: null });
+  if (yes && recover) edit((d) => void Object.assign(d, recover));
+  else void dropDraft(id);
+}
+
 export async function openProject(id: string) {
   set({ ready: false });
   const p = await api(`projects/${id}`);
   let doc = docSchema.parse(p.doc);
-  // A draft newer than the server copy means the tab closed or crashed before the last save.
-  const draft = await readDraft(id);
-  let recovered = false;
-  if (draft && draft.revision === p.revision && JSON.stringify(draft.doc) !== JSON.stringify(doc)) {
-    const ok = docSchema.safeParse(draft.doc);
-    if (ok.success) (doc = ok.data), (recovered = true);
-  }
+  // A leftover draft means the tab closed or crashed before its last change was saved.
+  const draft = await readDraft(id), kept = draft && docSchema.safeParse(draft.doc);
+  let recovered = false, recover: Doc | null = null;
+  if (kept?.success && canonical(kept.data) !== canonical(doc)) {
+    if (draft!.revision === p.revision) (doc = kept.data), (recovered = true);
+    else recover = kept.data; // The server copy moved on since, so the person chooses.
+  } else if (draft) void dropDraft(id);
   const photo = doc.kind === "photo";
   set({
-    id, name: p.name, revision: p.revision, doc, ready: true, sel: [], time: 0, playing: false, past: [], future: [], save: recovered ? "dirty" : "saved",
+    id, name: p.name, revision: p.revision, doc, ready: true, sel: [], time: 0, playing: false, past: [], future: [], save: recovered ? "dirty" : "saved", recover,
     tool: "select", crop: null, editingText: null, exporting: false, panel: typeof innerWidth !== "undefined" && innerWidth < 900 ? null : photo && doc.tracks.length ? "layers" : "media",
     inspector: typeof innerWidth === "undefined" || innerWidth >= 900,
   });

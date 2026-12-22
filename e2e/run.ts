@@ -231,21 +231,32 @@ await step("Clip tools on the server", async () => {
 });
 
 await step("Crash recovery", async () => {
-  await ctx.route("**/api/projects/*", (r) => (r.request().method() === "PUT" ? r.abort() : r.continue()));
+  let down = true;
+  await ctx.route("**/api/projects/*", (r) => (down && r.request().method() === "PUT" ? r.abort() : r.continue()));
   await page.keyboard.press("Home");
   await btn("Elements").click();
   await btn("Add star").click();
   await page.waitForSelector("[data-testid=save-state][data-state=offline]");
   check("shows that it is offline", true);
-  const url = page.url();
+  const url = page.url(), cdp = await ctx.newCDPSession(page), crashed = page.waitForEvent("crash");
+  cdp.send("Page.crash").catch(() => {}); // a real crash: the tab gets no chance to save on its way out
+  await crashed;
   const p2 = await ctx.newPage();
-  await page.close({ runBeforeUnload: false });
-  await ctx.unroute("**/api/projects/*");
+  down = false;
   await p2.goto(url);
   await p2.getByText("Recovered changes from your last session").waitFor();
   await p2.waitForSelector('[data-testid=save-state][data-state=saved]');
   const d = (await get(`projects/${url.split("/").pop()}`)).doc;
   check("work done while offline comes back", clips(d, "shape").length === 1);
+  // An older draft than the server's copy must ask first, and never replace newer work by itself.
+  await p2.evaluate(([id, doc]) => new Promise((res) => {
+    const o = indexedDB.open("studio", 1);
+    o.onsuccess = () => { const t = o.result.transaction("drafts", "readwrite"); t.objectStore("drafts").put({ revision: 0, doc }, id); t.oncomplete = () => res(0); };
+  }), [url.split("/").pop(), { ...d, background: { type: "solid", color: "#123456" } }] as const);
+  await p2.reload();
+  await p2.getByText("Unsaved changes found").waitFor();
+  const after = (await get(`projects/${url.split("/").pop()}`)).doc;
+  check("an older draft asks before replacing anything", after.background.color !== "#123456");
   await p2.close();
 });
 

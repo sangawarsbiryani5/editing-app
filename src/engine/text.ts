@@ -107,7 +107,7 @@ export function drawText(ctx: Ctx, c: Clip, w: number, h: number, k: number, loc
         (alpha = p), (scale = 0.7 + 0.3 * p), (dy = (1 - p) * s.size * 0.2 * k);
       } else if (kind === "karaoke") {
         const on = local >= from && local < to;
-        if (on) (fill = s.accent ?? "#ffd23f"), (scale = 1.06);
+        if (on) (fill = s.accent ?? "#ffd23f"), (scale = 1 + Math.min(0.06, (0.12 * s.size * k) / word.w)); // never fills the gap to the next word
         else if (local < from) alpha = 0.92;
       }
       ctx.save();

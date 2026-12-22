@@ -13,7 +13,7 @@ import { ExportDialog, useExport } from "./export-dialog";
 import { Inspector } from "./inspector";
 import { SidePanel } from "./panels";
 import { endCrop, Stage, usePreviewDoc } from "./stage";
-import { copy, cut, edit, ensurePlayer, keepMine, openProject, paste, player, redo, rename, saveNow, saveThumbnail, seek, select, setProp, takeTheirs, undo, useEditor, type Panel } from "./store";
+import { answerRecovery, copy, cut, edit, ensurePlayer, keepMine, openProject, paste, player, redo, rename, saveNow, saveThumbnail, seek, select, setProp, takeTheirs, undo, useEditor, type Panel } from "./store";
 import { duplicateSelected, fitTimeline, removeSelected, splitAtPlayhead, Timeline } from "./timeline";
 import { findClip } from "@/engine/ops";
 
@@ -37,7 +37,7 @@ export function Editor({ id }: { id: string }) {
 }
 
 function Workspace() {
-  const photo = useEditor((s) => isPhoto(s.doc)), panel = useEditor((s) => s.panel), inspector = useEditor((s) => s.inspector), exporting = useEditor((s) => s.exporting), save = useEditor((s) => s.save), [keys, setKeys] = useState(false);
+  const photo = useEditor((s) => isPhoto(s.doc)), panel = useEditor((s) => s.panel), inspector = useEditor((s) => s.inspector), exporting = useEditor((s) => s.exporting), save = useEditor((s) => s.save), recover = useEditor((s) => s.recover), [keys, setKeys] = useState(false);
   usePlayer();
   useShortcuts(() => setKeys(true));
   useEffect(() => { if (!photo) requestAnimationFrame(fitTimeline); }, [photo]);
@@ -69,6 +69,10 @@ function Workspace() {
       </div>
       {exporting && <ExportDialog onClose={() => useEditor.setState({ exporting: false })} />}
       {keys && <KeysDialog onClose={() => setKeys(false)} />}
+      {recover && <Dialog title="Unsaved changes found" onClose={() => answerRecovery(false)}>
+        <p className="text-muted">This device has changes that were never saved, and the project has been saved from somewhere else since. You can switch to the unsaved version and undo it if it is not what you want.</p>
+        <div className="mt-6 flex justify-end gap-2"><Button onClick={() => answerRecovery(false)}>Discard them</Button><Button look="primary" onClick={() => answerRecovery(true)}>Use the unsaved version</Button></div>
+      </Dialog>}
       {save === "conflict" && <Dialog title="This project changed somewhere else" onClose={() => {}}>
         <p className="text-muted">Another tab or device saved a newer version. Choose which one to keep. The other one is replaced.</p>
         <div className="mt-6 flex justify-end gap-2"><Button onClick={() => takeTheirs()}>Load the newer version</Button><Button look="primary" onClick={() => keepMine().catch((e) => toast(e.message, "error"))}>Keep what is here</Button></div>
