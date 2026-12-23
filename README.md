@@ -13,6 +13,10 @@ A photo and video editing studio that runs in the browser. The app is called **C
 
 Marked "coming soon" in the app: AI tools, automatic captions, background and object removal, stock media, plans and payments, and the admin dashboard. The plan is in [docs/architecture.md](docs/architecture.md).
 
+## Try it online
+
+[Open in GitHub Codespaces](https://codespaces.new/sangawarsbiryani5/editing-app). GitHub sets everything up, which takes several minutes the first time, and then opens the app. If no tab opens, use the **Ports** tab and open port 3000. This is for testing: only you can open the address, and it stops when idle. For a lasting site see [deployment](docs/deployment.md).
+
 ## Run it
 
 With Docker, which also brings PostgreSQL and FFmpeg:

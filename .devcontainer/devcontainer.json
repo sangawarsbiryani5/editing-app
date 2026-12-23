@@ -1,0 +1,10 @@
+{
+  "name": "Cutroom",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22-bookworm",
+  "hostRequirements": { "cpus": 2 },
+  "onCreateCommand": "bash .devcontainer/setup.sh",
+  "postStartCommand": "bash .devcontainer/start.sh",
+  "forwardPorts": [3000],
+  "portsAttributes": { "3000": { "label": "Cutroom", "onAutoForward": "openBrowser" } },
+  "otherPortsAttributes": { "onAutoForward": "ignore" }
+}

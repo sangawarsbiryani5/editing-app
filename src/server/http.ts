@@ -34,8 +34,10 @@ function checkOrigin(req: NextRequest) {
   if (req.method === "GET" || req.method === "HEAD") return;
   const origin = req.headers.get("origin");
   if (!origin) return; // Not a browser. Browsers always send Origin on these methods.
-  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
-  if (origin !== config.appUrl && new URL(origin).host !== host) throw new HttpError(403, "Request came from another site");
+  if (origin === config.appUrl) return;
+  // Some proxies (GitHub Codespaces) rewrite Origin and Host together, so either host may match. A page on another site controls neither.
+  const from = URL.canParse(origin) ? new URL(origin).host : null;
+  if (!from || (from !== req.headers.get("x-forwarded-host") && from !== req.headers.get("host"))) throw new HttpError(403, "Request came from another site");
 }
 
 type Ctx = { params: Promise<any> };
